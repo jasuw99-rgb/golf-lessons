@@ -1,0 +1,158 @@
+{
+ "title": "Basic golf for beginners - PMK",
+ "subtitle": "ตารางนัดหมาย โควตา และบันทึกบทเรียน",
+ "students": [
+  {
+   "id": "s1",
+   "name": "K’กล้วย",
+   "quota": 17
+  },
+  {
+   "id": "s2",
+   "name": "K’Bank",
+   "quota": 17
+  }
+ ],
+ "categories": [
+  "Grip & Posture",
+  "Iron Swing",
+  "Driver & Wood",
+  "Chipping & Bunker",
+  "Putting",
+  "On-Course"
+ ],
+ "lessons": [
+  {
+   "id": "l1",
+   "student": "s1",
+   "category": "Iron Swing",
+   "status": "done",
+   "date": "2026-12-21",
+   "time": "17:00",
+   "topic": "Mini Swing, Chipping, Half Swing",
+   "rating": 2,
+   "notes": "กล้ามเนื้อ",
+   "homework": ""
+  },
+  {
+   "id": "l2",
+   "student": "s2",
+   "category": "Iron Swing",
+   "status": "done",
+   "date": "2026-12-21",
+   "time": "17:00",
+   "topic": "Mini Swing, Chipping, Half Swing",
+   "rating": 3,
+   "notes": "Tempo",
+   "homework": "Tempo drill"
+  },
+  {
+   "id": "l4",
+   "student": "s2",
+   "category": "Iron Swing",
+   "status": "done",
+   "date": "2026-12-15",
+   "time": "19:00",
+   "topic": "Full Swing, Basin chipping",
+   "rating": 3,
+   "notes": "Early Extension, tempo, core body",
+   "homework": "Wall drill + Bench, tempo, core body exercises"
+  },
+  {
+   "id": "l6",
+   "student": "s1",
+   "category": "Iron Swing",
+   "status": "done",
+   "date": "2026-12-09",
+   "time": "17:00",
+   "topic": "Mini Swing/ Half Swing",
+   "rating": 3,
+   "notes": "Inside Take away - K Bank Muscle need improvement- K Gluay",
+   "homework": "Muscle training"
+  },
+  {
+   "id": "l7",
+   "student": "s2",
+   "category": "Iron Swing",
+   "status": "done",
+   "date": "2026-12-09",
+   "time": "17:00",
+   "topic": "Mini Swing/ Half Swing",
+   "rating": 3,
+   "notes": "Inside Take away - K Bank Muscle need improvement- K Gluay",
+   "homework": "Wall Drill - Kbank"
+  },
+  {
+   "id": "l9",
+   "student": "s1",
+   "category": "Iron Swing",
+   "status": "done",
+   "date": "2026-12-08",
+   "time": "17:00",
+   "topic": "Mini Swing/ Half Swing",
+   "rating": 3,
+   "notes": "Inside take away",
+   "homework": "Muscle training for K Gluay"
+  },
+  {
+   "id": "l10",
+   "student": "s2",
+   "category": "Iron Swing",
+   "status": "done",
+   "date": "2026-12-08",
+   "time": "17:00",
+   "topic": "Mini Swing/ Half Swing",
+   "rating": 3,
+   "notes": "Inside take away",
+   "homework": "Wall drill for K Bank"
+  },
+  {
+   "id": "l11",
+   "student": "s1",
+   "category": "Iron Swing",
+   "status": "done",
+   "date": "2026-12-03",
+   "time": "17:00",
+   "topic": "Mini Swing/ Half Swing",
+   "rating": 3,
+   "notes": "K Bank - Inside Take Away Both - Core body แกนลำตัว",
+   "homework": "P System"
+  },
+  {
+   "id": "l12",
+   "student": "s2",
+   "category": "Iron Swing",
+   "status": "done",
+   "date": "2026-12-03",
+   "time": "17:00",
+   "topic": "Mini Swing/ Half Swing",
+   "rating": 3,
+   "notes": "K Bank - Inside Take Away Both - Core body แกนลำตัว",
+   "homework": "P System"
+  },
+  {
+   "id": "l13",
+   "student": "s1",
+   "category": "Grip & Posture",
+   "status": "done",
+   "date": "2026-11-30",
+   "time": "17:00",
+   "topic": "Grip/ Posture/ Mini Swing",
+   "rating": 4,
+   "notes": "- คุณกล้วยต้องฝึกแรงเพิ่มเติมและกล้ามเนื้อ - คุณBank - Inside Take Away, Tempo",
+   "homework": "Gripping"
+  },
+  {
+   "id": "l14",
+   "student": "s2",
+   "category": "Grip & Posture",
+   "status": "done",
+   "date": "2026-11-30",
+   "time": "17:00",
+   "topic": "Grip/ Posture/ Mini Swing",
+   "rating": 4,
+   "notes": "- คุณกล้วยต้องฝึกแรงเพิ่มเติมและกล้ามเนื้อ - คุณBank - Inside Take Away, Tempo",
+   "homework": "Gripping"
+  }
+ ]
+}

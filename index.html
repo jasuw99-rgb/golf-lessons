@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="th"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self';script-src 'unsafe-inline';style-src 'unsafe-inline' https://fonts.googleapis.com;font-src https://fonts.gstatic.com;connect-src 'self' https://api.github.com;img-src 'self' data:">
+<title>ตารางเรียนกอล์ฟ</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap">
+<style>
+:root{--ink:#14261d;--mut:#5b6b62;--line:#d9e2dc;--bg:#f3f6f3;--card:#fff;--g:#0b6b46;--gs:#e2f1e9;--warn:#8a4b00;--ws:#fdf0d8;--bad:#a62b1f}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans Thai","Noto Sans Thai",Thonburi,sans-serif}
+main,header>div{max-width:980px;margin:auto;padding:0 16px}header{background:var(--g);color:#fff;padding:20px 0 18px}
+h1{font-size:23px;line-height:1.35;margin:0}h2{font-size:19px;margin:0}h3{font-size:17px;margin:0;overflow-wrap:anywhere}p{margin:0}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.sp{justify-content:space-between}
+button,select,input,textarea{font:inherit;color:inherit}button,.btn{min-height:44px;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:10px;padding:6px 14px;cursor:pointer;font-weight:500}
+button.p{background:var(--g);border-color:var(--g);color:#fff}button.d{color:var(--bad)}button:disabled{opacity:.55}
+:focus-visible{outline:3px solid #e6a817;outline-offset:2px}
+header button{background:transparent;color:#fff;border-color:#ffffff80}#st{font-size:14px;opacity:.95}
+main{padding-top:18px;padding-bottom:60px}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+.c{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}.big{font-size:30px;font-weight:700;line-height:1.2;font-variant-numeric:tabular-nums}
+.mut{color:var(--mut);font-size:14px}.bar{height:8px;background:#e6ece8;border-radius:9px;margin:10px 0;overflow:hidden}.bar i{display:block;height:100%}
+.dot{width:11px;height:11px;border-radius:50%;flex:none}.tag{font-size:13px;border-radius:7px;padding:1px 8px;background:#edf1ee}.tag.done{background:var(--gs);color:var(--g)}.tag.planned{background:var(--ws);color:var(--warn)}
+.sec{margin-top:20px}.tabs button[aria-pressed=true],.chips button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}.chips{margin:12px 0}
+.two{display:grid;grid-template-columns:1.5fr 1fr;gap:12px;align-items:start}@media(max-width:760px){.two{grid-template-columns:1fr}}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:10px}.cal span.h{text-align:center;font-size:13px;color:var(--mut)}
+.cal button{padding:4px 2px;min-height:54px;display:flex;flex-direction:column;align-items:center;gap:3px;border-color:transparent;background:#f5f8f6}.cal button.t{border-color:var(--g);font-weight:700}.cal button[aria-pressed=true]{background:var(--ink);color:#fff}
+.ds{display:flex;gap:3px;flex-wrap:wrap;justify-content:center}.ds i{width:9px;height:9px;border-radius:50%;border:2px solid;}
+.les{border-top:1px solid var(--line);padding:14px 0}.les:first-child{border:0}.les dl{margin:8px 0 0}.les dt{font-size:13px;color:var(--mut)}.les dd{margin:0 0 6px;white-space:pre-wrap;overflow-wrap:anywhere}.star{color:#a86a00;letter-spacing:1px}
+dialog{border:0;border-radius:16px;padding:20px;width:min(520px,calc(100vw - 24px));max-height:90dvh;overflow:auto;color:var(--ink)}dialog::backdrop{background:#0a1a1299}
+label{display:block;margin-top:12px;font-weight:500}label input:not([type=checkbox]),label select,label textarea{width:100%;min-height:44px;border:1px solid #aebdb4;border-radius:9px;padding:8px 10px;background:#fff;font-size:16px;font-weight:400}label.k{display:inline-flex;gap:7px;align-items:center;margin-right:14px;min-height:40px}.k input{width:20px;height:20px}
+.err{color:var(--bad);font-weight:500;margin-top:10px}.alert{background:var(--ws);border-color:#ecd09a;margin-bottom:12px}#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:10px;max-width:90vw;z-index:9}#toast:empty{display:none}ol{padding-left:22px}
+</style></head><body>
+<header><div><h1 id="ti">ตารางเรียนกอล์ฟ</h1><p id="su"></p><div class="row" style="margin-top:12px"><button data-a="refresh">รีเฟรช</button><button data-a="mode" id="mo">สำหรับผู้สอน</button><span id="st" role="status">กำลังโหลด…</span></div></div></header>
+<main id="m"></main><dialog id="dg"></dialog><div id="toast" role="status"></div>
+<script>
+"use strict";
+const pg=location.hostname.endsWith('.github.io');
+const OWNER=pg?location.hostname.split('.')[0]:'jasuw99-rgb', REPO=pg?location.pathname.split('/')[1]:'golf-lessons';
+const API=`https://api.github.com/repos/${OWNER}/${REPO}/contents/data.json`, KEY=`golf-coach-key:${REPO}`;
+const COL=['#0b8457','#1673b8','#c97a00','#8a4bb3','#c23b52','#4a6572'],MON=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+const $=q=>document.querySelector(q),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const store={get(){try{return localStorage.getItem(KEY)||''}catch{return mem}},set(v){mem=v;try{v?localStorage.setItem(KEY,v):localStorage.removeItem(KEY)}catch{}}};let mem='';
+const pad=n=>String(n).padStart(2,'0'),iso=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`,th=s=>{const[y,m,d]=s.split('-').map(Number);return`${d} ${MON[m-1]} ${y+543}`};
+let D=null,tok=store.get(),tab='cal',cat='',who=new URLSearchParams(location.search).get('s')||'',now=new Date(),ym=[now.getFullYear(),now.getMonth()],day=iso(now),busy=false;
+const past=l=>new Date(`${l.date}T${l.time||'23:59'}`)<new Date(),st=id=>D.students.find(s=>s.id===id),col=id=>COL[Math.max(0,D.students.findIndex(s=>s.id===id))%COL.length];
+const hdr=t=>({Accept:'application/vnd.github+json',...(t?{Authorization:'Bearer '+t}:{})});
+const dec=b=>new TextDecoder().decode(Uint8Array.from(atob(b.replace(/\s/g,'')),c=>c.charCodeAt(0)));
+const enc=s=>{let r='';for(const b of new TextEncoder().encode(s))r+=String.fromCharCode(b);return btoa(r)};
+function valid(d){return d&&Array.isArray(d.students)&&Array.isArray(d.lessons)&&Array.isArray(d.categories)&&d.students.every(s=>s.id&&s.name)&&d.lessons.every(l=>l.id&&/^\d{4}-\d\d-\d\d$/.test(l.date)&&d.students.some(s=>s.id===l.student))}
+async function remote(t){const r=await fetch(API,{headers:hdr(t),cache:'no-store'});if(!r.ok)throw Object.assign(Error(),{code:r.status});const j=await r.json();return{sha:j.sha,d:JSON.parse(dec(j.content))}}
+async function load(){$('#st').textContent='กำลังโหลด…';try{D=(await remote(tok)).d;$('#st').textContent='ข้อมูลล่าสุด '+new Date().toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'})+' น.'}
+ catch(e){if(e.code===401&&tok){tok='';store.set('');toast('กุญแจหมดอายุหรือถูกยกเลิก กรุณาใส่ใหม่')}
+  try{const r=await fetch('data.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;D=await r.json();$('#st').textContent='ข้อมูลสำรอง อาจช้ากว่าจริง 1–10 นาที'}catch{$('#st').textContent=D?'โหลดใหม่ไม่สำเร็จ แสดงข้อมูลเดิม':'โหลดไม่สำเร็จ กดรีเฟรชอีกครั้ง'}}
+ if(D){if(who&&!st(who))who='';draw()}}
+function why(c){return c===401?'กุญแจหมดอายุหรือไม่ถูกต้อง':c===403||c===404?'กุญแจนี้ไม่มีสิทธิ์แก้ไข ตรวจว่าเลือก repository นี้ และ Contents เป็น Read and write':c===409||c===422?'มีการบันทึกพร้อมกัน ลองอีกครั้ง':'เชื่อมต่อไม่ได้ ข้อมูลยังไม่ถูกบันทึก'}
+async function save(fn,msg){if(busy)return;busy=true;$('#st').textContent='กำลังบันทึก…';
+ try{for(let i=0;;i++){const{sha,d}=await remote(tok);fn(d);if(!valid(d))throw Error('data');
+   const r=await fetch(API,{method:'PUT',headers:hdr(tok),body:JSON.stringify({message:msg,sha,content:enc(JSON.stringify(d,null,1))})});
+   if(r.ok){D=d;break}if(r.status===409&&i<2)continue;throw Object.assign(Error(),{code:r.status})}
+  if(who&&!st(who))who='';if($('#dg').open)$('#dg').close();draw();$('#st').textContent='บันทึกแล้ว';toast('บันทึกแล้ว');return true}
+ catch(e){const w=e.message==='data'?'ข้อมูลไม่ถูกต้อง ยังไม่ได้บันทึก':why(e.code);$('#st').textContent='ยังไม่ได้บันทึก';const x=$('#dg[open] .err');x?x.textContent=w:toast(w);return false}finally{busy=false}}
+let tt;function toast(s){$('#toast').textContent=s;clearTimeout(tt);tt=setTimeout(()=>$('#toast').textContent='',3500)}
+const vis=()=>D.lessons.filter(l=>!who||l.student===who).sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time));
+function les(l){return`<article class="les"><div class="row"><i class="dot" style="background:${col(l.student)}"></i><b>${esc(st(l.student).name)}</b><span class="tag ${l.status==='done'?'done':'planned'}">${l.status==='done'?'เรียนแล้ว':past(l)?'รอยืนยัน':'นัดหมาย'}</span><span class="tag">${esc(l.category)}</span></div>
+<h3 style="margin-top:6px">${esc(l.topic||'ยังไม่ระบุหัวข้อ')}</h3><p class="mut">${th(l.date)}${l.time?' เวลา '+esc(l.time)+' น.':''}</p>${l.status==='done'&&l.rating?`<span class="star" role="img" aria-label="พัฒนาการ ${+l.rating} จาก 5">${'★'.repeat(+l.rating)+'☆'.repeat(5-l.rating)}</span>`:''}
+${l.notes||l.homework?`<dl>${l.notes?`<dt>บันทึกจากผู้สอน</dt><dd>${esc(l.notes)}</dd>`:''}${l.homework?`<dt>การบ้าน</dt><dd>${esc(l.homework)}</dd>`:''}</dl>`:''}
+${tok?`<div class="row" style="margin-top:8px">${l.status!=='done'?`<button class="p" data-a="done" data-i="${esc(l.id)}">เรียนแล้ว</button>`:''}<button data-a="edit" data-i="${esc(l.id)}">แก้ไข</button></div>`:''}</article>`}
+function draw(){document.title=D.title;$('#ti').textContent=D.title;$('#su').textContent=D.subtitle||'';$('#mo').textContent=tok?'ออกจากโหมดผู้สอน':'สำหรับผู้สอน';
+ const wait=D.lessons.filter(l=>l.status!=='done'&&past(l)),V=vis();let h='';
+ if(tok)h+=`<div class="row" style="margin-bottom:12px"><button class="p" data-a="add">เพิ่มวันเรียน / นัดหมาย</button><button data-a="set">ตั้งค่า</button></div>`+(wait.length?`<div class="c alert"><b>มี ${wait.length} นัดที่เลยเวลาแล้วแต่ยังไม่ยืนยัน</b>${wait.map(les).join('')}</div>`:'');
+ h+='<section class="cards" aria-label="สรุปโควตา">'+D.students.filter(s=>!who||s.id===who).map(s=>{const L=D.lessons.filter(l=>l.student===s.id),n=L.filter(l=>l.status==='done').length,left=s.quota-n,nx=L.filter(l=>l.status!=='done'&&!past(l)).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time))[0],hw=L.filter(l=>l.status==='done').sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time))[0];
+  return`<div class="c"><div class="row"><i class="dot" style="background:${col(s.id)}"></i><h3>${esc(s.name)}</h3></div><div class="row sp"><span><span class="big">${n}</span> / ${+s.quota} ครั้ง</span><span class="tag ${left<=2?'planned':'done'}">${left<0?'เกินโควตา '+-left:'เหลือ '+left} ครั้ง</span></div><div class="bar"><i style="width:${Math.min(100,n/s.quota*100)}%;background:${col(s.id)}"></i></div>
+  <p class="mut">${nx?`นัดถัดไป ${th(nx.date)} ${esc(nx.time)} น.`:'ยังไม่มีนัดถัดไป'}</p>${hw?.homework?`<p style="margin-top:6px"><span class="mut">การบ้านล่าสุด:</span> ${esc(hw.homework)}</p>`:''}${tok?`<div class="row" style="margin-top:10px"><button data-a="sum" data-i="${esc(s.id)}">คัดลอกสรุปส่ง LINE</button></div>`:''}</div>`}).join('')+'</section>';
+ h+=`<div class="row sp sec"><div class="row tabs"><button data-a="tab" data-i="cal" aria-pressed="${tab==='cal'}">ปฏิทิน</button><button data-a="tab" data-i="les" aria-pressed="${tab==='les'}">บันทึกบทเรียน</button></div><select id="who" aria-label="เลือกนักเรียน" class="btn"><option value="">นักเรียนทุกคน</option>${D.students.map(s=>`<option value="${esc(s.id)}" ${s.id===who?'selected':''}>${esc(s.name)}</option>`).join('')}</select></div>`;
+ if(tab==='cal'){const[y,m]=ym,f=new Date(y,m,1).getDay(),n=new Date(y,m+1,0).getDate(),dl=V.filter(l=>l.date===day);let g='อา จ อ พ พฤ ศ ส'.split(' ').map(x=>`<span class="h">${x}</span>`).join('')+'<span></span>'.repeat(f);
+  for(let i=1;i<=n;i++){const k=`${y}-${pad(m+1)}-${pad(i)}`,L=V.filter(l=>l.date===k);g+=`<button data-a="day" data-i="${k}" class="${k===iso(new Date())?'t':''}" aria-pressed="${k===day}" aria-label="${th(k)}${L.length?' มี '+L.length+' รายการ':''}">${i}<span class="ds">${L.map(l=>`<i style="border-color:${col(l.student)};background:${l.status==='done'?col(l.student):'#fff'}"></i>`).join('')}</span></button>`}
+  h+=`<div class="two" style="margin-top:12px"><section class="c"><div class="row sp"><h2>${MON[m]} ${y+543}</h2><div class="row"><button data-a="mon" data-i="-1" aria-label="เดือนก่อนหน้า">‹</button><button data-a="today">วันนี้</button><button data-a="mon" data-i="1" aria-label="เดือนถัดไป">›</button></div></div><div class="cal">${g}</div><p class="mut" style="margin-top:10px">จุดทึบ = เรียนแล้ว, จุดโปร่ง = นัดหมาย</p></section><section class="c"><h2>${th(day)}</h2>${dl.map(les).join('')||'<p class="mut" style="margin-top:8px">ไม่มีตารางเรียนวันนี้</p>'}${tok?'<button data-a="add" data-i="day" style="margin-top:10px">เพิ่มในวันนี้</button>':''}</section></div>`}
+ else{const L=V.filter(l=>!cat||l.category===cat),cs=[...new Set([...D.categories,...D.lessons.map(l=>l.category)])];h+=`<div class="row chips"><button data-a="cat" data-i="" aria-pressed="${!cat}">ทุกหัวข้อ</button>${cs.map(c=>`<button data-a="cat" data-i="${esc(c)}" aria-pressed="${c===cat}">${esc(c)}</button>`).join('')}</div><section class="c">${L.map(les).join('')||'<p class="mut">ยังไม่มีบันทึกในหัวข้อนี้</p>'}</section>`}
+ $('#m').innerHTML=h}
+function dlg(h){$('#dg').innerHTML=h;if(!$('#dg').open)$('#dg').showModal();$('#dg').scrollTop=0}
+const foot=(x='')=>`<p class="err" role="alert"></p><div class="row" style="margin-top:14px"><button class="p">บันทึก</button><button type="button" data-a="close">ยกเลิก</button>${x}</div>`;
+function login(){dlg(`<form id="flog"><h2>เข้าสู่โหมดผู้สอน</h2><p>ใส่กุญแจ GitHub ของผู้สอน ครั้งเดียวต่อเครื่อง กุญแจจะเก็บไว้ในเบราว์เซอร์นี้ ห้ามส่งให้นักเรียน และอย่าใช้บนเครื่องที่ใช้ร่วมกับคนอื่น</p><label>กุญแจ GitHub<input name="k" type="password" autocomplete="off" required placeholder="github_pat_…"></label><p class="err" role="alert"></p><div class="row" style="margin-top:14px"><button class="p">เข้าสู่ระบบ</button><button type="button" data-a="close">ยกเลิก</button></div>
+<details style="margin-top:14px"><summary>วิธีสร้างกุญแจ</summary><ol><li>เปิด <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">หน้าสร้างกุญแจของ GitHub</a></li><li>Repository access: Only select repositories แล้วเลือก <b>${esc(REPO)}</b> อันเดียว</li><li>Permissions: เพิ่ม Contents เป็น Read and write</li><li>กด Generate token แล้วคัดลอกมาวางที่นี่</li></ol></details></form>`)}
+function edit(l,date){const n=!l;l=l||{date:date||iso(new Date()),time:'17:00',status:'planned',category:D.categories[0],rating:3};const cs=[...new Set([...D.categories,l.category])];
+ dlg(`<form id="fles" data-i="${esc(l.id||'')}"><h2>${n?'เพิ่มวันเรียน / นัดหมาย':'แก้ไข '+esc(st(l.student).name)}</h2>${n?`<div style="margin-top:8px">${D.students.map(s=>`<label class="k"><input type="checkbox" name="s" value="${esc(s.id)}" ${who===s.id?'checked':''}>${esc(s.name)}</label>`).join('')}</div>`:''}
+<label>สถานะ<select name="status"><option value="planned">นัดหมาย (ยังไม่หักโควตา)</option><option value="done" ${l.status==='done'?'selected':''}>เรียนแล้ว (หักโควตา)</option></select></label><label>วันที่<input type="date" name="date" required value="${esc(l.date)}"></label><label>เวลา<input type="time" name="time" required value="${esc(l.time)}"></label>
+<label>หมวดทักษะ<select name="category">${cs.map(c=>`<option ${c===l.category?'selected':''}>${esc(c)}</option>`).join('')}</select></label><label>หัวข้อ<input name="topic" value="${esc(l.topic)}"></label><label>พัฒนาการ<select name="rating">${['เริ่มต้นใหม่','กำลังปรับพื้นฐาน','ปานกลาง ต้องฝึกซ้ำ','ดีมาก','ดีเยี่ยม พร้อมบทต่อไป'].map((t,i)=>`<option value="${i+1}" ${+l.rating===i+1?'selected':''}>${i+1}/5 ${t}</option>`).join('')}</select></label>
+<label>บันทึกจากผู้สอน<textarea name="notes" rows="3">${esc(l.notes)}</textarea></label><label>การบ้าน<textarea name="homework" rows="2">${esc(l.homework)}</textarea></label>${foot(n?'':`<button type="button" class="d" data-a="del" data-i="${esc(l.id)}">ลบ</button>`)}</form>`)}
+const srow=(s={})=>`<div class="row" data-s="${esc(s.id||'')}" style="margin-top:8px;flex-wrap:nowrap"><label style="flex:1;margin:0">ชื่อ<input name="n" required value="${esc(s.name)}"></label><label style="width:88px;margin:0">โควตา<input name="q" type="number" min="1" max="999" required value="${+s.quota||12}"></label></div>`;
+function settings(){dlg(`<form id="fset"><h2>ตั้งค่า</h2><label>ชื่อหน้า<input name="title" required value="${esc(D.title)}"></label><label>คำอธิบาย<input name="subtitle" value="${esc(D.subtitle)}"></label><h3 style="margin-top:18px">นักเรียน</h3><div id="sl">${D.students.map(srow).join('')}</div><button type="button" data-a="adds" style="margin-top:10px">เพิ่มนักเรียน</button><label>หมวดทักษะ (บรรทัดละหนึ่งหมวด)<textarea name="cats" rows="6" required>${esc(D.categories.join('\n'))}</textarea></label>${foot()}<hr style="margin:18px 0"><button type="button" data-a="exp">ดาวน์โหลดข้อมูลสำรอง</button></form>`)}
+function summary(id){const s=st(id),L=D.lessons.filter(l=>l.student===id).sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time)),dn=L.filter(l=>l.status==='done'),x=dn[0],nx=L.filter(l=>l.status!=='done'&&!past(l)).pop();
+ return[`สรุปการเรียนกอล์ฟ ${s.name}`,`เรียนแล้ว ${dn.length}/${s.quota} ครั้ง ${dn.length>s.quota?'เกินโควตา '+(dn.length-s.quota):'เหลือ '+(s.quota-dn.length)} ครั้ง`,x&&`ล่าสุด ${th(x.date)}: ${x.topic}`,x?.homework&&`การบ้าน: ${x.homework}`,nx&&`นัดถัดไป: ${th(nx.date)} ${nx.time} น.`,`ดูตาราง: ${location.origin+location.pathname}?s=${encodeURIComponent(id)}`].filter(Boolean).join('\n')}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,i=b.dataset.i,L=()=>D.lessons.find(l=>l.id===i);
+ if(a==='refresh')return load();if(a==='close')return $('#dg').close();if(!D)return;
+ if(a==='mode'){if(tok){tok='';store.set('');draw();toast('ออกแล้ว กุญแจถูกลบจากเครื่องนี้')}else login()}
+ if(a==='tab'){tab=i;draw()}if(a==='cat'){cat=i;draw()}if(a==='day'){day=i;draw()}if(a==='today'){const d=new Date();ym=[d.getFullYear(),d.getMonth()];day=iso(d);draw()}
+ if(a==='mon'){const d=new Date(ym[0],ym[1]+ +i,1);ym=[d.getFullYear(),d.getMonth()];day=iso(d);draw()}
+ if(a==='sum'){const t=summary(i);try{await navigator.clipboard.writeText(t);toast('คัดลอกแล้ว')}catch{dlg(`<h2>คัดลอกข้อความนี้</h2><textarea rows="8" style="width:100%">${esc(t)}</textarea><button data-a="close">ปิด</button>`)}}
+ if(!tok)return;
+ if(a==='add')edit(null,i==='day'?day:'');if(a==='edit')edit(L());if(a==='set')settings();if(a==='adds')$('#sl').insertAdjacentHTML('beforeend',srow());
+ if(a==='done')save(d=>{const l=d.lessons.find(l=>l.id===i);if(l)l.status='done'},'ยืนยันการเรียน');
+ if(a==='del'&&confirm('ลบรายการนี้?'))save(d=>{d.lessons=d.lessons.filter(l=>l.id!==i)},'ลบรายการเรียน');
+ if(a==='exp'){const u=URL.createObjectURL(new Blob([JSON.stringify(D,null,1)],{type:'application/json'})),x=document.createElement('a');x.href=u;x.download=`golf-backup-${iso(new Date())}.json`;x.click();setTimeout(()=>URL.revokeObjectURL(u),2000)}});
+document.addEventListener('change',e=>{if(e.target.id==='who'){who=e.target.value;draw()}});
+document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,v=new FormData(f),er=f.querySelector('.err');er.textContent='';const b=f.querySelector('button.p');b.disabled=true;
+ try{if(f.id==='flog'){const k=v.get('k').trim();try{await remote(k);const r=await fetch(`https://api.github.com/repos/${OWNER}/${REPO}`,{headers:hdr(k),cache:'no-store'});if(!r.ok)throw{code:r.status};if(!(await r.json()).permissions?.push)throw{code:403};tok=k;store.set(k);$('#dg').close();await load()}catch(x){er.textContent=why(x.code)}}
+ if(f.id==='fles'){const o=Object.fromEntries(['status','date','time','category','topic','notes','homework'].map(k=>[k,v.get(k).trim()]));o.rating=+v.get('rating');const id=f.dataset.i,ss=v.getAll('s');if(!id&&!ss.length){er.textContent='เลือกนักเรียนอย่างน้อย 1 คน';return}
+  const add=ss.map(s=>({id:uid(),student:s,...o}));if(await save(d=>{if(id){const l=d.lessons.find(l=>l.id===id);if(!l)throw Error('data');Object.assign(l,o)}else d.lessons.push(...add)},id?'แก้ไขบทเรียน':'เพิ่มบทเรียน')){day=o.date;ym=[+o.date.slice(0,4),+o.date.slice(5,7)-1];draw()}}
+ if(f.id==='fset'){const R=[...f.querySelectorAll('[data-s]')].map(r=>({id:r.dataset.s||uid(),name:r.querySelector('[name=n]').value.trim(),quota:+r.querySelector('[name=q]').value})),c=[...new Set(v.get('cats').split('\n').map(x=>x.trim()).filter(Boolean))];if(!c.length||R.some(s=>!s.name)){er.textContent='กรอกชื่อนักเรียนและหมวดให้ครบ';return}
+  await save(d=>{d.title=v.get('title').trim();d.subtitle=v.get('subtitle').trim();d.categories=c;d.students=R},'แก้ไขการตั้งค่า')}}finally{b.disabled=false}});
+load();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('#dg').open&&!busy)load()});
+</script></body></html>
